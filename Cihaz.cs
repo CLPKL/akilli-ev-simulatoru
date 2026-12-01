@@ -1,13 +1,13 @@
 namespace AkilliEvSimulatoru;
 
-public class Cihaz
+public abstract class Cihaz
 {
     public string Kimlik { get; }
     public string Ad { get; }
     public CihazTuru Tur { get; }
     public bool AcikMi { get; private set; }
 
-    public Cihaz(string kimlik, string ad, CihazTuru tur)
+    protected Cihaz(string kimlik, string ad, CihazTuru tur)
     {
         Kimlik = kimlik;
         Ad = ad;
@@ -25,9 +25,11 @@ public class Cihaz
         AcikMi = false;
     }
 
-    public void BilgileriGoster()
+    public abstract string DurumDetayi();
+
+    public virtual void BilgileriGoster()
     {
         string durum = AcikMi ? "Açık" : "Kapalı";
-        Console.WriteLine($"[{Kimlik}] {Ad} | Tür: {Tur} | Durum: {durum}");
+        Console.WriteLine($"[{Kimlik}] {Ad} | Tür: {Tur} | Durum: {durum} | {DurumDetayi()}");
     }
 }
