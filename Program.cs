@@ -6,9 +6,9 @@ class Program
     {
         List<Cihaz> cihazlar = new List<Cihaz>
         {
-            new Cihaz("1", "Salon Lambası", CihazTuru.Lamba),
-            new Cihaz("2", "Salon Kliması", CihazTuru.Klima),
-            new Cihaz("3", "Ana Güvenlik Paneli", CihazTuru.GuvenlikSistemi)
+            new Lamba("1", "Salon Lambası"),
+            new Klima("2", "Salon Kliması"),
+            new GuvenlikSistemi("3", "Ana Güvenlik Paneli")
         };
 
         bool devam = true;
@@ -20,6 +20,7 @@ class Program
             Console.WriteLine("2 - Yeni Cihaz Ekle");
             Console.WriteLine("3 - Cihaz Aç");
             Console.WriteLine("4 - Cihaz Kapat");
+            Console.WriteLine("5 - Cihaz Ayarla");
             Console.WriteLine("0 - Çıkış");
             Console.Write("Seçim: ");
 
@@ -41,6 +42,10 @@ class Program
 
                 case "4":
                     CihazDurumDegistir(cihazlar, ac: false);
+                    break;
+
+                case "5":
+                    CihazAyarlaMenu(cihazlar);
                     break;
 
                 case "0":
@@ -69,10 +74,36 @@ class Program
         }
     }
 
-    static void CihazEkle(List<Cihaz> cihazlar)
+ static void CihazEkle(List<Cihaz> cihazlar)
     {
-        Console.Write("Cihaz Kimliği: ");
+        Console.WriteLine("\n--- Yeni Cihaz Ekle ---");
+        Console.WriteLine("1 - Lamba");
+        Console.WriteLine("2 - Klima");
+        Console.WriteLine("3 - GuvenlikSistemi");
+        Console.WriteLine("G - İptal");
+        Console.Write("Tür seçimi: ");
+        string? turSecim = Console.ReadLine()?.Trim();
+
+        if (string.Equals(turSecim, "G", StringComparison.OrdinalIgnoreCase))
+        {
+            Console.WriteLine("İptal");
+            return;
+        }
+
+        if (turSecim is not ("1" or "2" or "3"))
+        {
+            Console.WriteLine("Hata: Geçersiz cihaz türü.");
+            return;
+        }
+
+        Console.Write("Cihaz Kimliği (İptal için G): ");
         string kimlik = (Console.ReadLine() ?? "").Trim();
+
+        if (kimlik.Equals("G", StringComparison.OrdinalIgnoreCase))
+        {
+            Console.WriteLine("İptal");
+            return;
+        }
 
         if (string.IsNullOrWhiteSpace(kimlik))
         {
@@ -87,38 +118,44 @@ class Program
             return;
         }
 
-        Console.Write("Cihaz Adı: ");
+        Console.Write("Cihaz Adı (İptal için G): ");
         string ad = (Console.ReadLine() ?? "").Trim();
 
-        Console.WriteLine("Cihaz Türü Seçin:");
-        Console.WriteLine("1 - Lamba");
-        Console.WriteLine("2 - Klima");
-        Console.WriteLine("3 - GuvenlikSistemi");
-        Console.Write("Tür seçimi: ");
-        string? turSecim = Console.ReadLine()?.Trim();
-
-        CihazTuru tur = turSecim switch
+        if (ad.Equals("G", StringComparison.OrdinalIgnoreCase))
         {
-            "1" => CihazTuru.Lamba,
-            "2" => CihazTuru.Klima,
-            "3" => CihazTuru.GuvenlikSistemi,
-            _ => (CihazTuru)(-1)
-        };
-
-        if (!Enum.IsDefined(typeof(CihazTuru), tur))
-        {
-            Console.WriteLine("Hata: Geçersiz cihaz türü.");
+            Console.WriteLine("İptal");
             return;
         }
 
-        cihazlar.Add(new Cihaz(kimlik, ad, tur));
-        Console.WriteLine("Cihaz başarıyla eklendi (başlangıç durumu: Kapalı).");
+        Cihaz yeniCihaz = turSecim switch
+        {
+            "1" => new Lamba(kimlik, ad),
+            "2" => new Klima(kimlik, ad),
+            "3" => new GuvenlikSistemi(kimlik, ad),
+            _ => throw new InvalidOperationException()
+        };
+
+        cihazlar.Add(yeniCihaz);
+        Console.WriteLine("Cihaz başarıyla eklendi.");
     }
 
     static void CihazDurumDegistir(List<Cihaz> cihazlar, bool ac)
     {
-        Console.Write("İşlem yapılacak Cihaz Kimliği: ");
+        if (cihazlar.Count == 0)
+        {
+            Console.WriteLine("İşlem yapılabilecek kayıtlı cihaz bulunamadı.");
+            return;
+        }
+
+        CihazlariListele(cihazlar);
+        Console.Write("İşlem yapılacak Cihaz Kimliği (Geri dönmek için G): ");
         string kimlik = (Console.ReadLine() ?? "").Trim();
+
+        if (kimlik.Equals("G", StringComparison.OrdinalIgnoreCase))
+        {
+            Console.WriteLine("İptal");
+            return;
+        }
 
         Cihaz? cihaz = cihazlar.FirstOrDefault(c => c.Kimlik.Equals(kimlik, StringComparison.OrdinalIgnoreCase));
 
@@ -137,6 +174,73 @@ class Program
         {
             cihaz.Kapat();
             Console.WriteLine($"'{cihaz.Ad}' kapatıldı.");
+        }
+    }
+
+    static void CihazAyarlaMenu(List<Cihaz> cihazlar)
+    {
+        if (cihazlar.Count == 0)
+        {
+            Console.WriteLine("Ayarlanabilecek kayıtlı cihaz bulunamadı.");
+            return;
+        }
+
+        CihazlariListele(cihazlar);
+        Console.Write("Ayarlanacak Cihaz Kimliği (Geri dönmek için G): ");
+        string kimlik = (Console.ReadLine() ?? "").Trim();
+
+        if (kimlik.Equals("G", StringComparison.OrdinalIgnoreCase))
+        {
+            Console.WriteLine("İptal");
+            return;
+        }
+
+        Cihaz? cihaz = cihazlar.FirstOrDefault(c => c.Kimlik.Equals(kimlik, StringComparison.OrdinalIgnoreCase));
+
+        if (cihaz == null)
+        {
+            Console.WriteLine($"Hata: '{kimlik}' kimliğine sahip bir cihaz bulunamadı.");
+            return;
+        }
+
+        if (cihaz is GuvenlikSistemi || cihaz is not IAyarlanabilir ayarlanabilirCihaz)
+        {
+            Console.WriteLine($"'{cihaz.Ad}' (Güvenlik Sistemi) ayarlanabilir bir cihaz değildir.");
+            return;
+        }
+
+        if (!cihaz.AcikMi)
+        {
+            Console.WriteLine($"Hata: '{cihaz.Ad}' şu an kapalı. Ayar yapabilmek için önce cihazı açın.");
+            return;
+        }
+
+        string istem = cihaz is Lamba
+            ? "Yeni parlaklık değerini girin (1-100, iptal için G): "
+            : "Yeni hedef sıcaklığı girin (16-30, iptal için G): ";
+
+        Console.Write(istem);
+        string? giris = Console.ReadLine()?.Trim();
+
+        if (string.Equals(giris, "G", StringComparison.OrdinalIgnoreCase))
+        {
+            Console.WriteLine("İptal");
+            return;
+        }
+
+        if (!int.TryParse(giris, out int yeniDeger))
+        {
+            Console.WriteLine("Hata: Geçersiz sayı girişi. Mevcut değer değiştirilmedi.");
+            return;
+        }
+
+        if (ayarlanabilirCihaz.DegerAyarla(yeniDeger))
+        {
+            Console.WriteLine($"'{cihaz.Ad}' için yeni değer ayarlandı. ({cihaz.DurumDetayi()})");
+        }
+        else
+        {
+            Console.WriteLine("Hata: Değer geçerli aralıkta değil. Mevcut değer değiştirilmedi.");
         }
     }
 }
