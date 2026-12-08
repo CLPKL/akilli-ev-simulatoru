@@ -1,4 +1,4 @@
-namespace AkilliEvSimulatoru;
+namespace AkilliEvSimulatoru.Hafta2;
 
 public abstract class Cihaz
 {

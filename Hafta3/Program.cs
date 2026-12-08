@@ -1,15 +1,17 @@
-﻿using AkilliEvSimulatoru;
+using AkilliEvSimulatoru.Hafta2;
+
+namespace AkilliEvSimulatoru.Hafta3;
 
 class Program
 {
     static void Main(string[] args)
     {
-        List<Cihaz> cihazlar = new List<Cihaz>
-        {
-            new Lamba("1", "Salon Lambası"),
-            new Klima("2", "Salon Kliması"),
-            new GuvenlikSistemi("3", "Ana Güvenlik Paneli")
-        };
+        IBildirimServisi bildirimServisi = new KonsolBildirimServisi();
+        CihazYoneticisi yonetici = new CihazYoneticisi(bildirimServisi);
+
+        yonetici.CihazEkle(new Lamba("1", "Salon Lambasi"), out _);
+        yonetici.CihazEkle(new Klima("2", "Salon Klimasi"), out _);
+        yonetici.CihazEkle(new GuvenlikSistemi("3", "Guvenlik Sistemi"), out _);
 
         bool devam = true;
 
@@ -29,23 +31,23 @@ class Program
             switch (secim)
             {
                 case "1":
-                    CihazlariListele(cihazlar);
+                    CihazlariListeleMenusu(yonetici);
                     break;
 
                 case "2":
-                    CihazEkle(cihazlar);
+                    CihazEkleMenusu(yonetici);
                     break;
 
                 case "3":
-                    CihazDurumDegistir(cihazlar, ac: true);
+                    CihazDurumMenusu(yonetici, ac: true);
                     break;
 
                 case "4":
-                    CihazDurumDegistir(cihazlar, ac: false);
+                    CihazDurumMenusu(yonetici, ac: false);
                     break;
 
                 case "5":
-                    CihazAyarlaMenu(cihazlar);
+                    CihazAyarlaMenusu(yonetici);
                     break;
 
                 case "0":
@@ -59,8 +61,9 @@ class Program
         }
     }
 
-    static void CihazlariListele(List<Cihaz> cihazlar)
+    static void CihazlariListeleMenusu(CihazYoneticisi yonetici)
     {
+        IReadOnlyList<Cihaz> cihazlar = yonetici.CihazlariListele();
         if (cihazlar.Count == 0)
         {
             Console.WriteLine("Listelenecek cihaz bulunamadı.");
@@ -74,7 +77,7 @@ class Program
         }
     }
 
- static void CihazEkle(List<Cihaz> cihazlar)
+    static void CihazEkleMenusu(CihazYoneticisi yonetici)
     {
         Console.WriteLine("\n--- Yeni Cihaz Ekle ---");
         Console.WriteLine("1 - Lamba");
@@ -105,19 +108,6 @@ class Program
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(kimlik))
-        {
-            Console.WriteLine("Hata: Kimlik boş bırakılamaz.");
-            return;
-        }
-
-        bool ayniKimlikVarMi = cihazlar.Any(c => c.Kimlik.Equals(kimlik, StringComparison.OrdinalIgnoreCase));
-        if (ayniKimlikVarMi)
-        {
-            Console.WriteLine($"Hata: '{kimlik}' kimliğine sahip bir cihaz zaten mevcut!");
-            return;
-        }
-
         Console.Write("Cihaz Adı (İptal için G): ");
         string ad = (Console.ReadLine() ?? "").Trim();
 
@@ -135,19 +125,19 @@ class Program
             _ => throw new InvalidOperationException()
         };
 
-        cihazlar.Add(yeniCihaz);
-        Console.WriteLine("Cihaz başarıyla eklendi.");
+        yonetici.CihazEkle(yeniCihaz, out string mesaj);
+        Console.WriteLine(mesaj);
     }
 
-    static void CihazDurumDegistir(List<Cihaz> cihazlar, bool ac)
+    static void CihazDurumMenusu(CihazYoneticisi yonetici, bool ac)
     {
-        if (cihazlar.Count == 0)
+        if (yonetici.CihazlariListele().Count == 0)
         {
             Console.WriteLine("İşlem yapılabilecek kayıtlı cihaz bulunamadı.");
             return;
         }
 
-        CihazlariListele(cihazlar);
+        CihazlariListeleMenusu(yonetici);
         Console.Write("İşlem yapılacak Cihaz Kimliği (Geri dönmek için G): ");
         string kimlik = (Console.ReadLine() ?? "").Trim();
 
@@ -157,35 +147,22 @@ class Program
             return;
         }
 
-        Cihaz? cihaz = cihazlar.FirstOrDefault(c => c.Kimlik.Equals(kimlik, StringComparison.OrdinalIgnoreCase));
+        _ = ac
+            ? yonetici.CihazAc(kimlik, out string mesaj)
+            : yonetici.CihazKapat(kimlik, out mesaj);
 
-        if (cihaz == null)
-        {
-            Console.WriteLine($"Hata: '{kimlik}' kimliğine sahip bir cihaz bulunamadı.");
-            return;
-        }
-
-        if (ac)
-        {
-            cihaz.Ac();
-            Console.WriteLine($"'{cihaz.Ad}' açıldı.");
-        }
-        else
-        {
-            cihaz.Kapat();
-            Console.WriteLine($"'{cihaz.Ad}' kapatıldı.");
-        }
+        Console.WriteLine(mesaj);
     }
 
-    static void CihazAyarlaMenu(List<Cihaz> cihazlar)
+    static void CihazAyarlaMenusu(CihazYoneticisi yonetici)
     {
-        if (cihazlar.Count == 0)
+        if (yonetici.CihazlariListele().Count == 0)
         {
             Console.WriteLine("Ayarlanabilecek kayıtlı cihaz bulunamadı.");
             return;
         }
 
-        CihazlariListele(cihazlar);
+        CihazlariListeleMenusu(yonetici);
         Console.Write("Ayarlanacak Cihaz Kimliği (Geri dönmek için G): ");
         string kimlik = (Console.ReadLine() ?? "").Trim();
 
@@ -195,15 +172,14 @@ class Program
             return;
         }
 
-        Cihaz? cihaz = cihazlar.FirstOrDefault(c => c.Kimlik.Equals(kimlik, StringComparison.OrdinalIgnoreCase));
-
+        Cihaz? cihaz = yonetici.CihazBul(kimlik);
         if (cihaz == null)
         {
             Console.WriteLine($"Hata: '{kimlik}' kimliğine sahip bir cihaz bulunamadı.");
             return;
         }
 
-        if (cihaz is GuvenlikSistemi || cihaz is not IAyarlanabilir ayarlanabilirCihaz)
+        if (cihaz is GuvenlikSistemi || cihaz is not IAyarlanabilir)
         {
             Console.WriteLine($"'{cihaz.Ad}' (Güvenlik Sistemi) ayarlanabilir bir cihaz değildir.");
             return;
@@ -234,13 +210,7 @@ class Program
             return;
         }
 
-        if (ayarlanabilirCihaz.DegerAyarla(yeniDeger))
-        {
-            Console.WriteLine($"'{cihaz.Ad}' için yeni değer ayarlandı. ({cihaz.DurumDetayi()})");
-        }
-        else
-        {
-            Console.WriteLine("Hata: Değer geçerli aralıkta değil. Mevcut değer değiştirilmedi.");
-        }
+        yonetici.CihazAyarla(kimlik, yeniDeger, out string mesaj);
+        Console.WriteLine(mesaj);
     }
 }
