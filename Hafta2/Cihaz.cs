@@ -29,7 +29,7 @@ public abstract class Cihaz
 
     public virtual void BilgileriGoster()
     {
-        string durum = AcikMi ? "Açık" : "Kapalı";
+        string durum = AcikMi ? "Acik" : "Kapali";
         Console.WriteLine($"[{Kimlik}] {Ad} | Tür: {Tur} | Durum: {durum} | {DurumDetayi()}");
     }
 }

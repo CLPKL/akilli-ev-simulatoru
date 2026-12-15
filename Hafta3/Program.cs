@@ -4,6 +4,7 @@ namespace AkilliEvSimulatoru.Hafta3;
 
 class Program
 {
+    /*
     static void Main(string[] args)
     {
         IBildirimServisi bildirimServisi = new KonsolBildirimServisi();
@@ -213,4 +214,5 @@ class Program
         yonetici.CihazAyarla(kimlik, yeniDeger, out string mesaj);
         Console.WriteLine(mesaj);
     }
+    */
 }
