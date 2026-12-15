@@ -3,7 +3,7 @@ using AkilliEvSimulatoru.Hafta3;
 
 namespace AkilliEvSimulatoru.Hafta4;
 
-class Program
+class Program/*
 {
     static void Main(string[] args)
     {
@@ -286,4 +286,4 @@ class Program
         string icerik = kayitServisi.GecmisOku(out _);
         Console.WriteLine(icerik);
     }
-}
+}*/

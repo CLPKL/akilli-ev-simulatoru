@@ -1,0 +1,14 @@
+namespace FINAL;
+
+public class GuvenlikSistemi : Cihaz
+{
+    public GuvenlikSistemi(string kimlik, string ad)
+        : base(kimlik, ad, CihazTuru.GuvenlikSistemi)
+    {
+    }
+
+    public override string DurumDetayi()
+    {
+        return AcikMi ? "Acik" : "Kapali";
+    }
+}
